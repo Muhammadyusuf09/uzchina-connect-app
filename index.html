@@ -69,6 +69,23 @@
     background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer;
   }
   .note { color: var(--hint); font-size: 12px; text-align: center; margin-top: 10px; }
+  .rate-card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; }
+  .rate-card h2 { margin: 0 0 2px; font-size: 20px; }
+  .rate-card .date { color: var(--hint); font-size: 12px; margin-bottom: 14px; }
+  .rate-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0;
+    border-top: 1px solid color-mix(in srgb, var(--hint) 18%, transparent); }
+  .rate-row .lbl { color: var(--hint); }
+  .rate-row .val { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .rate-row.buy .val { color: #1a9e55; }
+  .rate-row.sell .val { color: #d93a2b; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .tabs button { border: 2px solid transparent; border-radius: 14px; padding: 14px 8px; font: inherit; font-weight: 600;
+    background: var(--card); color: var(--text); cursor: pointer; }
+  .tabs button.on.buy { border-color: #1a9e55; color: #1a9e55; }
+  .tabs button.on.sell { border-color: #d93a2b; color: #d93a2b; }
+  .total { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--bg2); }
+  .total .lbl { color: var(--hint); font-size: 13px; }
+  .total .val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .done { text-align: center; padding: 40px 20px; background: var(--card); border-radius: var(--radius); }
   .done .big { font-size: 56px; }
 </style>
@@ -114,6 +131,37 @@
     </form>
   </section>
 
+  <!-- Yuan: kurs, sotib olish, sotish -->
+  <section class="page" id="yuan">
+    <button class="back" id="y-back"></button>
+    <div class="rate-card">
+      <h2 id="y-title"></h2>
+      <div class="date" id="y-date"></div>
+      <div class="rate-row"><span class="lbl" id="y-cbu-l"></span><span class="val" id="y-cbu"></span></div>
+      <div class="rate-row buy"><span class="lbl" id="y-buy-l"></span><span class="val" id="y-buy"></span></div>
+      <div class="rate-row sell"><span class="lbl" id="y-sell-l"></span><span class="val" id="y-sell"></span></div>
+    </div>
+    <div class="tabs">
+      <button class="buy on" id="tab-buy" type="button"></button>
+      <button class="sell" id="tab-sell" type="button"></button>
+    </div>
+    <form id="y-form">
+      <label for="y-amount" id="y-amount-l"></label>
+      <input id="y-amount" type="number" inputmode="decimal" min="1" step="any" placeholder="1000" required>
+      <div class="total"><div class="lbl" id="y-total-l"></div><div class="val" id="y-total">—</div></div>
+      <label for="y-name" id="y-name-l"></label>
+      <input id="y-name" required>
+      <label for="y-phone" id="y-phone-l"></label>
+      <input id="y-phone" type="tel" placeholder="+998 __ ___ __ __" required>
+      <label for="y-city" id="y-city-l"></label>
+      <input id="y-city">
+      <label for="y-text" id="y-text-l"></label>
+      <textarea id="y-text" style="min-height:60px"></textarea>
+      <button class="submit" type="submit" id="y-submit"></button>
+      <div class="note" id="y-note"></div>
+    </form>
+  </section>
+
   <!-- Yuborildi -->
   <section class="page" id="sent">
     <div class="done">
@@ -147,6 +195,16 @@ const T = {
     name: "Ismingiz", phone: "Telefon raqamingiz", city: "Shahar (ixtiyoriy)",
     text: "Nima kerak? Batafsil yozing", submit: "Ariza yuborish",
     note: "Arizangiz botga yuboriladi, mutaxassis siz bilan bog‘lanadi.",
+    y: {
+      title: "💴 Yuan kursi", date: "Sana", cbu: "Markaziy bank kursi",
+      buyRate: "Sotib olish kursi", sellRate: "Sotish kursi",
+      tabBuy: "🟢 Yuan sotib olish", tabSell: "🔴 Yuan sotish",
+      amount: "Necha yuan? (¥)", totalBuy: "Siz to‘laysiz", totalSell: "Siz olasiz",
+      text: "Izoh (ixtiyoriy): Alipay, WeChat, karta...",
+      submitBuy: "Yuan sotib olish", submitSell: "Yuan sotish",
+      note: "Yakuniy kursni mutaxassis tasdiqlaydi.", loading: "Yuklanmoqda...", err: "Kursni olib bo‘lmadi",
+      sum: "so‘m",
+    },
     sent: "Arizangiz qabul qilindi!", sent2: "Tez orada siz bilan bog‘lanamiz.", again: "Bosh sahifaga",
     s: {
       partner: ["Hamkor topish", "Ishonchli biznes hamkorlar"],
@@ -168,6 +226,16 @@ const T = {
     name: "Ваше имя", phone: "Номер телефона", city: "Город (необязательно)",
     text: "Что вам нужно? Опишите подробно", submit: "Отправить заявку",
     note: "Заявка будет отправлена в бот, специалист свяжется с вами.",
+    y: {
+      title: "💴 Курс юаня", date: "Дата", cbu: "Курс ЦБ",
+      buyRate: "Курс покупки", sellRate: "Курс продажи",
+      tabBuy: "🟢 Купить юани", tabSell: "🔴 Продать юани",
+      amount: "Сколько юаней? (¥)", totalBuy: "Вы платите", totalSell: "Вы получаете",
+      text: "Комментарий (необязательно): Alipay, WeChat, карта...",
+      submitBuy: "Купить юани", submitSell: "Продать юани",
+      note: "Окончательный курс подтверждает специалист.", loading: "Загрузка...", err: "Не удалось получить курс",
+      sum: "сум",
+    },
     sent: "Заявка принята!", sent2: "Мы скоро свяжемся с вами.", again: "На главную",
     s: {
       partner: ["Поиск партнёра", "Надёжные бизнес-партнёры"],
@@ -189,6 +257,16 @@ const T = {
     name: "您的姓名", phone: "电话号码", city: "城市（可选）",
     text: "您需要什么？请详细描述", submit: "提交申请",
     note: "申请将发送至机器人，专员会与您联系。",
+    y: {
+      title: "💴 人民币汇率", date: "日期", cbu: "央行汇率",
+      buyRate: "买入汇率", sellRate: "卖出汇率",
+      tabBuy: "🟢 购买人民币", tabSell: "🔴 出售人民币",
+      amount: "多少人民币？(¥)", totalBuy: "您需支付", totalSell: "您将收到",
+      text: "备注（可选）：支付宝、微信、银行卡...",
+      submitBuy: "购买人民币", submitSell: "出售人民币",
+      note: "最终汇率由专员确认。", loading: "加载中...", err: "无法获取汇率",
+      sum: "苏姆",
+    },
     sent: "申请已收到！", sent2: "我们会尽快与您联系。", again: "返回首页",
     s: {
       partner: ["寻找合作伙伴", "可靠的商业伙伴"],
@@ -249,6 +327,7 @@ function render() {
   document.querySelectorAll(".langs button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   renderGrid();
   if (current) fillDetail();
+  renderYuan();
 }
 
 function fillDetail() {
@@ -260,6 +339,7 @@ function fillDetail() {
 
 function openService(s) {
   current = s;
+  if (s.key === "yuan") return openYuan();
   fillDetail();
   if (tgUser && !$("f-name").value) $("f-name").value = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
   show("detail");
@@ -290,7 +370,112 @@ $("form").onsubmit = (e) => {
   }
 };
 
+// ------------------------------------------------------------ Yuan ---
+// "buy"  = mijoz yuan sotib oladi (biz sotamiz)  -> sell_to_client kursi
+// "sell" = mijoz yuan sotadi    (biz sotib olamiz) -> buy_from_client kursi
+const rates = { cbu: null, date: "", buy: null, sell: null, state: "loading" };
+let yDir = "buy";
+const fmt = (n) => Math.round(n).toLocaleString("ru-RU").replace(/,/g, " ");
+
+async function loadRates() {
+  try {
+    const [cbuRes, cfgRes] = await Promise.all([
+      fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/CNY/"),
+      fetch("rates.json?" + Date.now()).catch(() => null),
+    ]);
+    const cbu = (await cbuRes.json())[0];
+    const cfg = cfgRes && cfgRes.ok ? await cfgRes.json() : {};
+    const m = (Number(cfg.margin_percent) || 0) / 100;
+    rates.cbu = Number(cbu.Rate);
+    rates.date = cbu.Date;
+    rates.buy = Number(cfg.sell_to_client) || Math.round(rates.cbu * (1 + m));
+    rates.sell = Number(cfg.buy_from_client) || Math.round(rates.cbu * (1 - m));
+    rates.state = "ok";
+  } catch (e) {
+    rates.state = "error";
+  }
+  renderYuan();
+}
+
+function renderYuan() {
+  const y = T[lang].y;
+  $("y-back").textContent = T[lang].back;
+  $("y-title").textContent = y.title;
+  $("y-cbu-l").textContent = y.cbu;
+  $("y-buy-l").textContent = y.buyRate;
+  $("y-sell-l").textContent = y.sellRate;
+  $("tab-buy").textContent = y.tabBuy;
+  $("tab-sell").textContent = y.tabSell;
+  $("y-amount-l").textContent = y.amount;
+  $("y-name-l").textContent = T[lang].name;
+  $("y-phone-l").textContent = T[lang].phone;
+  $("y-city-l").textContent = T[lang].city;
+  $("y-text-l").textContent = y.text;
+  $("y-note").textContent = y.note;
+  $("y-submit").textContent = yDir === "buy" ? y.submitBuy : y.submitSell;
+  $("y-total-l").textContent = yDir === "buy" ? y.totalBuy : y.totalSell;
+  $("tab-buy").classList.toggle("on", yDir === "buy");
+  $("tab-sell").classList.toggle("on", yDir === "sell");
+  if (rates.state === "ok") {
+    $("y-date").textContent = `${y.date}: ${rates.date}`;
+    $("y-cbu").textContent = `${rates.cbu.toFixed(2)} ${y.sum}`;
+    $("y-buy").textContent = `${fmt(rates.buy)} ${y.sum}`;
+    $("y-sell").textContent = `${fmt(rates.sell)} ${y.sum}`;
+  } else {
+    const msg = rates.state === "loading" ? y.loading : y.err;
+    $("y-date").textContent = msg;
+    ["y-cbu", "y-buy", "y-sell"].forEach((id) => ($(id).textContent = "—"));
+  }
+  updateTotal();
+}
+
+function currentRate() { return yDir === "buy" ? rates.buy : rates.sell; }
+
+function updateTotal() {
+  const amount = Number($("y-amount").value);
+  const r = currentRate();
+  $("y-total").textContent = amount > 0 && r ? `${fmt(amount * r)} ${T[lang].y.sum}` : "—";
+}
+
+function openYuan() {
+  if (tgUser && !$("y-name").value) $("y-name").value = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
+  renderYuan();
+  show("yuan");
+}
+
+$("tab-buy").onclick = () => { yDir = "buy"; renderYuan(); };
+$("tab-sell").onclick = () => { yDir = "sell"; renderYuan(); };
+$("y-amount").oninput = updateTotal;
+$("y-back").onclick = () => show("home");
+
+$("y-form").onsubmit = (e) => {
+  e.preventDefault();
+  const amount = Number($("y-amount").value);
+  const rate = currentRate();
+  const data = {
+    type: "yuan",
+    service: "yuan",
+    direction: yDir,
+    lang,
+    amount,
+    rate,
+    total: rate ? Math.round(amount * rate) : null,
+    name: $("y-name").value.trim(),
+    phone: $("y-phone").value.trim(),
+    city: $("y-city").value.trim(),
+    text: $("y-text").value.trim(),
+  };
+  if (tg && tg.initData) {
+    tg.sendData(JSON.stringify(data));
+  } else {
+    console.log("Telegram tashqarisida — yuboriladigan ma'lumot:", data);
+    $("y-form").reset();
+    show("sent");
+  }
+};
+
 render();
+loadRates();
 </script>
 </body>
 </html>

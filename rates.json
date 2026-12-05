@@ -1,0 +1,6 @@
+{
+  "_izoh": "Kurslarni shu yerda o'zgartirasiz. buy/sell bo'sh (null) bo'lsa, Markaziy bank kursiga margin_percent qo'shib/ayirib hisoblanadi.",
+  "margin_percent": 1.5,
+  "sell_to_client": null,
+  "buy_from_client": null
+}
