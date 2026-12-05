@@ -42,110 +42,26 @@ const GUIDE_CATS = {
   travel:    { ico: "🚄", uz: "Poyezd, mehmonxona", ru: "Поезда, отели", zh: "火车、酒店" },
 };
 
-// must: true — "Eng zarur" belgisi chiqadi
-const APPS = [
-  // ---- VPN
-  { cat: "vpn", name: "Astrill VPN", must: true,
-    uz: "Xitoyda eng ko‘p ishlatiladigan pullik VPN. Telegram, Instagram, Google uchun.",
-    ru: "Самый популярный платный VPN в Китае. Для Telegram, Instagram, Google.",
-    zh: "在华外国人常用的付费 VPN。" },
-  { cat: "vpn", name: "LetsVPN", zh_name: "快连",
-    uz: "Oddiy va tez ulanadigan VPN, telefonda qulay.",
-    ru: "Простой и быстрый VPN, удобен на телефоне.",
-    zh: "简单快速的 VPN，手机使用方便。" },
-  { cat: "vpn", name: "ExpressVPN",
-    uz: "Mashhur pullik VPN. Ishlashi vaqti-vaqti bilan o‘zgarib turadi.",
-    ru: "Известный платный VPN. Работа периодически меняется.",
-    zh: "知名付费 VPN，可用性时有变化。" },
+// Ilovalar ro'yxati apps.json faylidan yuklanadi (Admin sahifasidan tahrirlanadi).
+let APPS = [];
+let appsState = "loading";
 
-  // ---- Tarjimon
-  { cat: "translate", name: "Baidu Translate", zh_name: "百度翻译", must: true,
-    uz: "VPN’siz ishlaydi. Matn, ovoz va kamera orqali tarjima.",
-    ru: "Работает без VPN. Перевод текста, голоса и через камеру.",
-    zh: "无需 VPN，支持文字、语音和拍照翻译。" },
-  { cat: "translate", name: "Youdao Translate", zh_name: "有道翻译官",
-    uz: "VPN’siz ishlaydi, oflayn rejim bor. Rasm va menyu tarjimasi uchun qulay.",
-    ru: "Работает без VPN, есть офлайн-режим. Удобен для фото и меню.",
-    zh: "无需 VPN，支持离线，拍照翻译菜单很方便。" },
-  { cat: "translate", name: "Google Translate",
-    uz: "VPN bilan ishlaydi. Oldindan xitoy tilini oflayn yuklab oling.",
-    ru: "Работает через VPN. Заранее скачайте китайский офлайн.",
-    zh: "需 VPN，请提前下载中文离线包。" },
-  { cat: "translate", name: "Pleco",
-    uz: "Xitoy tili lug‘ati: ierogliflar, pinyin, talaffuz.",
-    ru: "Словарь китайского: иероглифы, пиньинь, произношение.",
-    zh: "汉语词典：汉字、拼音、发音。" },
+async function loadApps() {
+  try {
+    const r = await fetch("apps.json?" + Date.now());
+    APPS = await r.json();
+    appsState = "ok";
+  } catch (e) {
+    appsState = "error";
+  }
+  renderGuide();
+  renderAdmin();
+}
 
-  // ---- To'lov
-  { cat: "pay", name: "Alipay", zh_name: "支付宝", must: true,
-    uz: "Asosiy to‘lov ilovasi. Chet el kartasini (Visa/Mastercard) ulash mumkin. Ichida taksi, metro, velosiped ham bor.",
-    ru: "Главное платёжное приложение. Можно привязать иностранную карту (Visa/Mastercard). Внутри такси, метро, велосипеды.",
-    zh: "主要支付应用，可绑定境外银行卡，内含打车、地铁、单车。" },
-  { cat: "pay", name: "WeChat Pay", zh_name: "微信支付",
-    uz: "WeChat ichidagi to‘lov. Do‘kon va bozorlarda QR orqali to‘lash.",
-    ru: "Оплата внутри WeChat. QR-оплата в магазинах и на рынках.",
-    zh: "微信内支付，商店和市场扫码付款。" },
-
-  // ---- Aloqa
-  { cat: "chat", name: "WeChat", zh_name: "微信", must: true,
-    uz: "Xitoyda hamma ishlatadigan messenjer. Hamkorlar bilan aloqa shu yerda.",
-    ru: "Мессенджер, которым пользуются все в Китае. Связь с партнёрами.",
-    zh: "中国人人都用的通讯软件。" },
-
-  // ---- Taksi
-  { cat: "taxi", name: "DiDi", zh_name: "滴滴出行", must: true,
-    uz: "Xitoyning asosiy taksi ilovasi. Ingliz tili bor, Alipay ichida ham ishlaydi.",
-    ru: "Главное такси Китая. Есть английский, работает и внутри Alipay.",
-    zh: "中国主要打车软件，支持英文，也可在支付宝内使用。" },
-
-  // ---- Xarita
-  { cat: "map", name: "Amap", zh_name: "高德地图", must: true,
-    uz: "Eng aniq xarita va navigator. Google Maps Xitoyda yaxshi ishlamaydi.",
-    ru: "Самые точные карты и навигация. Google Maps в Китае работает плохо.",
-    zh: "最准确的地图导航。" },
-  { cat: "map", name: "Baidu Maps", zh_name: "百度地图",
-    uz: "Yana bir mashhur xarita: metro, avtobus yo‘nalishlari.",
-    ru: "Ещё одна популярная карта: метро, автобусы.",
-    zh: "常用地图：地铁、公交路线。" },
-
-  // ---- Xarid
-  { cat: "shop", name: "Taobao", zh_name: "淘宝",
-    uz: "Eng katta onlayn bozor, deyarli hamma narsa bor.",
-    ru: "Крупнейший онлайн-рынок, есть почти всё.",
-    zh: "最大的网购平台。" },
-  { cat: "shop", name: "1688", zh_name: "阿里巴巴1688",
-    uz: "Ulgurji (optom) narxlar, to‘g‘ridan-to‘g‘ri zavodlardan.",
-    ru: "Оптовые цены напрямую от фабрик.",
-    zh: "批发采购，厂家直供。" },
-  { cat: "shop", name: "Pinduoduo", zh_name: "拼多多",
-    uz: "Arzon narxlardagi onlayn do‘kon.",
-    ru: "Онлайн-магазин с низкими ценами.",
-    zh: "低价网购平台。" },
-  { cat: "shop", name: "JD", zh_name: "京东",
-    uz: "Elektronika va tez yetkazib berish.",
-    ru: "Электроника и быстрая доставка.",
-    zh: "电子产品，快速配送。" },
-
-  // ---- Ovqat
-  { cat: "food", name: "Meituan", zh_name: "美团",
-    uz: "Ovqat yetkazib berish, restoranlar, mehmonxonalar.",
-    ru: "Доставка еды, рестораны, отели.",
-    zh: "外卖、餐厅、酒店。" },
-  { cat: "food", name: "Ele.me", zh_name: "饿了么",
-    uz: "Ovqat yetkazib berish, Alipay bilan bog‘langan.",
-    ru: "Доставка еды, связан с Alipay.",
-    zh: "外卖平台，与支付宝关联。" },
-
-  // ---- Sayohat
-  { cat: "travel", name: "Trip.com", zh_name: "携程",
-    uz: "Poyezd, samolyot, mehmonxona. Ingliz tilida, chet el kartasi bilan.",
-    ru: "Поезда, самолёты, отели. На английском, с иностранной картой.",
-    zh: "火车、机票、酒店预订。" },
-  { cat: "travel", name: "12306", zh_name: "铁路12306",
-    uz: "Xitoy temir yo‘lining rasmiy ilovasi — poyezd chiptalari.",
-    ru: "Официальное приложение железных дорог Китая — билеты на поезд.",
-    zh: "中国铁路官方购票应用。" },
-];
+function openLink(url) {
+  if (tg && tg.openLink) tg.openLink(url);
+  else window.open(url, "_blank", "noopener");
+}
 
 const TIPS = {
   uz: [
@@ -185,6 +101,7 @@ function renderGuide() {
   $("g-title").textContent = g.title;
   $("g-sub").textContent = g.sub;
   $("g-tips-title").textContent = g.tipsTitle;
+  $("g-admin").style.display = IS_ADMIN ? "block" : "none";
 
   // kategoriya tugmalari
   const chips = $("g-chips");
@@ -215,6 +132,20 @@ function renderGuide() {
     el.querySelector(".must").textContent = a.must ? g.must : "";
     if (!a.must) el.querySelector(".must").remove();
     el.querySelector(".app-desc").textContent = a[lang] || a.uz;
+    if (a.ios || a.android) {
+      const dl = document.createElement("div");
+      dl.className = "dl";
+      [["ios", "🍎 iOS"], ["android", "🤖 Android"]].forEach(([k, label]) => {
+        if (!a[k]) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dl-" + k;
+        b.textContent = label;
+        b.onclick = () => openLink(a[k]);
+        dl.appendChild(b);
+      });
+      el.querySelector(".app-body").appendChild(dl);
+    }
     list.appendChild(el);
   });
 
@@ -225,4 +156,108 @@ function renderGuide() {
 function openGuide() {
   renderGuide();
   show("guide");
+}
+
+
+// =====================================================================
+// ADMIN: ilovalarni qo'shish / tahrirlash / o'chirish.
+// Tugma faqat bot "admin=1" bilan ochganda ko'rinadi. Haqiqiy tekshiruv
+// botda: o'zgarishni faqat ADMIN_ID egasidan qabul qiladi.
+// =====================================================================
+
+const IS_ADMIN = new URLSearchParams(location.search).get("admin") === "1";
+let editingId = null;
+
+function renderAdmin() {
+  const sel = $("a-cat");
+  if (!sel.options.length) {
+    Object.entries(GUIDE_CATS).forEach(([k, c]) => {
+      const o = document.createElement("option");
+      o.value = k;
+      o.textContent = `${c.ico} ${c.uz}`;
+      sel.appendChild(o);
+    });
+  }
+  const list = $("a-list");
+  list.innerHTML = "";
+  APPS.forEach((a) => {
+    const row = document.createElement("div");
+    row.className = "a-row";
+    row.innerHTML = `<div class="a-info"><div class="app-name"></div><div class="app-desc"></div></div>
+      <button type="button" class="a-edit">✏️</button><button type="button" class="a-del">🗑</button>`;
+    row.querySelector(".app-name").textContent = `${GUIDE_CATS[a.cat]?.ico || ""} ${a.name}`;
+    row.querySelector(".app-desc").textContent =
+      `${a.ios ? "🍎" : "—"} iOS   ${a.android ? "🤖" : "—"} Android`;
+    row.querySelector(".a-edit").onclick = () => openAdminForm(a);
+    row.querySelector(".a-del").onclick = () => deleteApp(a);
+    list.appendChild(row);
+  });
+}
+
+function openAdmin() {
+  renderAdmin();
+  $("a-form-wrap").style.display = "none";
+  show("admin");
+}
+
+function openAdminForm(a) {
+  editingId = a ? a.id : null;
+  $("a-form-title").textContent = a ? `✏️ ${a.name}` : "➕ Yangi ilova";
+  $("a-cat").value = a ? a.cat : "vpn";
+  $("a-name").value = a ? a.name : "";
+  $("a-zh-name").value = a ? a.zh_name || "" : "";
+  $("a-must").checked = a ? !!a.must : false;
+  $("a-uz").value = a ? a.uz || "" : "";
+  $("a-ru").value = a ? a.ru || "" : "";
+  $("a-zh").value = a ? a.zh || "" : "";
+  $("a-ios").value = a ? a.ios || "" : "";
+  $("a-android").value = a ? a.android || "" : "";
+  $("a-form-wrap").style.display = "block";
+  $("a-form-wrap").scrollIntoView({ behavior: "smooth" });
+}
+
+function sendAdmin(payload) {
+  const json = JSON.stringify(payload);
+  if (json.length > 4000) {
+    alert("Matn juda uzun. Tavsiflarni qisqartiring.");
+    return;
+  }
+  if (tg && tg.initData) {
+    tg.sendData(json); // botga yuboradi, bot saqlab GitHub'ga joylaydi
+  } else {
+    console.log("Telegram tashqarisida — admin so'rovi:", payload);
+    alert("Bu faqat Telegram ichida ishlaydi.");
+  }
+}
+
+function deleteApp(a) {
+  const go = () => sendAdmin({ type: "apps_admin", op: "delete", id: a.id });
+  const q = `"${a.name}" o‘chirilsinmi?`;
+  if (tg && tg.showConfirm) tg.showConfirm(q, (ok) => ok && go());
+  else if (confirm(q)) go();
+}
+
+function validUrl(u) {
+  return !u || /^https:\/\/\S+$/.test(u);
+}
+
+function submitAdminForm(e) {
+  e.preventDefault();
+  const app = {
+    id: editingId,
+    cat: $("a-cat").value,
+    name: $("a-name").value.trim(),
+    zh_name: $("a-zh-name").value.trim(),
+    must: $("a-must").checked,
+    uz: $("a-uz").value.trim(),
+    ru: $("a-ru").value.trim(),
+    zh: $("a-zh").value.trim(),
+    ios: $("a-ios").value.trim(),
+    android: $("a-android").value.trim(),
+  };
+  if (!validUrl(app.ios) || !validUrl(app.android)) {
+    alert("Havola https:// bilan boshlanishi kerak.");
+    return;
+  }
+  sendAdmin({ type: "apps_admin", op: "save", app });
 }
