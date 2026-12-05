@@ -120,8 +120,6 @@
     <form id="form">
       <label for="f-name" id="t-name"></label>
       <input id="f-name" required>
-      <label for="f-phone" id="t-phone"></label>
-      <input id="f-phone" type="tel" placeholder="+998 __ ___ __ __" required>
       <label for="f-city" id="t-city"></label>
       <input id="f-city">
       <label for="f-text" id="t-text"></label>
@@ -151,8 +149,6 @@
       <div class="total"><div class="lbl" id="y-total-l"></div><div class="val" id="y-total">—</div></div>
       <label for="y-name" id="y-name-l"></label>
       <input id="y-name" required>
-      <label for="y-phone" id="y-phone-l"></label>
-      <input id="y-phone" type="tel" placeholder="+998 __ ___ __ __" required>
       <label for="y-city" id="y-city-l"></label>
       <input id="y-city">
       <label for="y-text" id="y-text-l"></label>
@@ -322,7 +318,7 @@ function render() {
   $("t-tagline").textContent = t.tagline;
   $("search").placeholder = t.search;
   $("back").textContent = t.back;
-  ["name", "phone", "city", "text", "submit", "note", "sent", "sent2"].forEach((k) => ($("t-" + k).textContent = t[k]));
+  ["name", "city", "text", "submit", "note", "sent", "sent2"].forEach((k) => ($("t-" + k).textContent = t[k]));
   $("again").textContent = t.again;
   document.querySelectorAll(".langs button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   renderGrid();
@@ -358,7 +354,6 @@ $("form").onsubmit = (e) => {
     service: current.key,
     lang,
     name: $("f-name").value.trim(),
-    phone: $("f-phone").value.trim(),
     city: $("f-city").value.trim(),
     text: $("f-text").value.trim(),
   };
@@ -408,7 +403,6 @@ function renderYuan() {
   $("tab-sell").textContent = y.tabSell;
   $("y-amount-l").textContent = y.amount;
   $("y-name-l").textContent = T[lang].name;
-  $("y-phone-l").textContent = T[lang].phone;
   $("y-city-l").textContent = T[lang].city;
   $("y-text-l").textContent = y.text;
   $("y-note").textContent = y.note;
@@ -461,7 +455,6 @@ $("y-form").onsubmit = (e) => {
     rate,
     total: rate ? Math.round(amount * rate) : null,
     name: $("y-name").value.trim(),
-    phone: $("y-phone").value.trim(),
     city: $("y-city").value.trim(),
     text: $("y-text").value.trim(),
   };
