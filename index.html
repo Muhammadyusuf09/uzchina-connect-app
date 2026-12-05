@@ -171,6 +171,28 @@
       <div class="rate-row buy"><span class="lbl" id="y-buy-l"></span><span class="val" id="y-buy"></span></div>
       <div class="rate-row sell"><span class="lbl" id="y-sell-l"></span><span class="val" id="y-sell"></span></div>
     </div>
+    <!-- Admin: kurslarni belgilash (faqat admin ko'radi) -->
+    <div class="rate-card" id="r-admin" style="display:none; border: 2px dashed var(--accent)">
+      <h3 style="margin:0 0 4px">⚙️ Admin: kurslarni belgilash</h3>
+      <div class="note" style="text-align:left; margin:0 0 6px">Saqlangan kurs 1–2 daqiqada hamma uchun yangilanadi.</div>
+      <form id="r-form">
+        <label class="check"><input type="radio" name="r-mode" value="margin" id="r-mode-margin"> Markaziy bank kursi ± foiz</label>
+        <label class="check" style="margin-top:6px"><input type="radio" name="r-mode" value="fixed" id="r-mode-fixed"> Kursni qo‘lda yozaman</label>
+        <div id="r-margin-box">
+          <label for="r-margin">Foiz (%)</label>
+          <input id="r-margin" type="number" inputmode="decimal" min="0" max="20" step="0.1">
+        </div>
+        <div id="r-fixed-box">
+          <label for="r-sell">🟢 Sotib olish kursi (mijoz yuan sotib oladi), so‘m</label>
+          <input id="r-sell" type="number" inputmode="decimal" min="1" step="any">
+          <label for="r-buy">🔴 Sotish kursi (mijoz yuan sotadi), so‘m</label>
+          <input id="r-buy" type="number" inputmode="decimal" min="1" step="any">
+        </div>
+        <div class="total"><div class="lbl">Natija</div><div class="val" id="r-preview" style="font-size:16px">—</div></div>
+        <button class="submit" type="submit">💾 Kursni saqlash</button>
+      </form>
+    </div>
+
     <div class="tabs">
       <button class="buy on" id="tab-buy" type="button"></button>
       <button class="sell" id="tab-sell" type="button"></button>
@@ -467,6 +489,7 @@ async function loadRates() {
     ]);
     const cbu = (await cbuRes.json())[0];
     const cfg = cfgRes && cfgRes.ok ? await cfgRes.json() : {};
+    rateCfg = cfg;
     const m = (Number(cfg.margin_percent) || 0) / 100;
     rates.cbu = Number(cbu.Rate);
     rates.date = cbu.Date;
@@ -477,6 +500,7 @@ async function loadRates() {
     rates.state = "error";
   }
   renderYuan();
+  fillRateAdmin();
 }
 
 function renderYuan() {
@@ -518,7 +542,57 @@ function updateTotal() {
   $("y-total").textContent = amount > 0 && r ? `${fmt(amount * r)} ${T[lang].y.sum}` : "—";
 }
 
+// ---------- Admin: kurslarni belgilash
+let rateCfg = {};
+
+function rAdminCalc() {
+  const fixed = $("r-mode-fixed").checked;
+  $("r-margin-box").style.display = fixed ? "none" : "block";
+  $("r-fixed-box").style.display = fixed ? "block" : "none";
+  let sell, buy;
+  if (fixed) {
+    sell = Number($("r-sell").value);
+    buy = Number($("r-buy").value);
+  } else if (rates.cbu) {
+    const m = Number($("r-margin").value) / 100;
+    sell = Math.round(rates.cbu * (1 + m));
+    buy = Math.round(rates.cbu * (1 - m));
+  }
+  $("r-preview").textContent = sell > 0 && buy > 0 ? `🟢 ${fmt(sell)}   🔴 ${fmt(buy)} so‘m` : "—";
+}
+
+function fillRateAdmin() {
+  if (!IS_ADMIN) return;
+  $("r-admin").style.display = "block";
+  const fixed = !!(Number(rateCfg.sell_to_client) && Number(rateCfg.buy_from_client));
+  $("r-mode-fixed").checked = fixed;
+  $("r-mode-margin").checked = !fixed;
+  $("r-margin").value = rateCfg.margin_percent ?? 1.5;
+  $("r-sell").value = rateCfg.sell_to_client || rates.buy || "";
+  $("r-buy").value = rateCfg.buy_from_client || rates.sell || "";
+  rAdminCalc();
+}
+
+["r-mode-margin", "r-mode-fixed", "r-margin", "r-sell", "r-buy"].forEach((id) => ($(id).oninput = rAdminCalc));
+$("r-mode-margin").onchange = $("r-mode-fixed").onchange = rAdminCalc;
+
+$("r-form").onsubmit = (e) => {
+  e.preventDefault();
+  const fixed = $("r-mode-fixed").checked;
+  const payload = { type: "rates_admin", margin_percent: Number($("r-margin").value) || 0,
+    sell_to_client: null, buy_from_client: null };
+  if (fixed) {
+    payload.sell_to_client = Number($("r-sell").value);
+    payload.buy_from_client = Number($("r-buy").value);
+    if (!(payload.sell_to_client > 0 && payload.buy_from_client > 0)) return alert("Ikkala kursni ham yozing.");
+  } else if (payload.margin_percent < 0 || payload.margin_percent > 20) {
+    return alert("Foiz 0 dan 20 gacha bo‘lishi kerak.");
+  }
+  sendAdmin(payload);
+};
+
 function openYuan() {
+  fillRateAdmin();
   if (tgUser && !$("y-name").value) $("y-name").value = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
   renderYuan();
   show("yuan");
