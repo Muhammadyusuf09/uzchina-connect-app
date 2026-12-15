@@ -198,8 +198,16 @@
       <input id="f-name" required>
       <label for="f-city" id="t-city"></label>
       <input id="f-city">
+      <div id="partner-extra" style="display:none">
+        <label for="p-who" id="p-who-l"></label>
+        <select id="p-who"></select>
+        <label for="p-what" id="p-what-l"></label>
+        <select id="p-what"></select>
+        <label for="p-field" id="p-field-l"></label>
+        <input id="p-field" maxlength="150">
+      </div>
       <label for="f-text" id="t-text"></label>
-      <textarea id="f-text" required></textarea>
+      <textarea id="f-text" required maxlength="1500"></textarea>
       <button class="submit" type="submit" id="t-submit"></button>
       <div class="note" id="t-note"></div>
     </form>
@@ -470,6 +478,7 @@
 <script src="hsk3.js"></script>
 <script src="hsk4.js"></script>
 <script src="dict.js"></script>
+<script src="partner.js"></script>
 <script>
 const SERVICES = [
   { key: "apps",       ico: "📲", wide: true },
@@ -662,6 +671,7 @@ function fillDetail() {
   $("d-ico").textContent = current.ico;
   $("d-name").textContent = name;
   $("d-desc").textContent = desc;
+  renderPartnerForm();
 }
 
 function openService(s) {
@@ -691,6 +701,7 @@ $("form").onsubmit = (e) => {
     city: $("f-city").value.trim(),
     text: $("f-text").value.trim(),
   };
+  if (current.key === "partner") Object.assign(data, partnerData());
   if (IN_TG) {
     tg.sendData(JSON.stringify(data)); // botga yuboradi va oynani yopadi
   } else {
