@@ -222,7 +222,7 @@ function sendAdmin(payload) {
     alert("Matn juda uzun. Tavsiflarni qisqartiring.");
     return;
   }
-  if (tg && tg.initData) {
+  if (IN_TG) {
     tg.sendData(json); // botga yuboradi, bot saqlab GitHub'ga joylaydi
   } else {
     console.log("Telegram tashqarisida — admin so'rovi:", payload);

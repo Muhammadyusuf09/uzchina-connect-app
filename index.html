@@ -201,6 +201,8 @@
       <label for="y-amount" id="y-amount-l"></label>
       <input id="y-amount" type="number" inputmode="decimal" min="1" step="any" placeholder="1000" required>
       <div class="total"><div class="lbl" id="y-total-l"></div><div class="val" id="y-total">—</div></div>
+      <label for="y-payout" id="y-payout-l"></label>
+      <input id="y-payout" required maxlength="200">
       <label for="y-name" id="y-name-l"></label>
       <input id="y-name" required>
       <label for="y-city" id="y-city-l"></label>
@@ -305,7 +307,9 @@ const T = {
       amount: "Necha yuan? (¥)", totalBuy: "Siz to‘laysiz", totalSell: "Siz olasiz",
       text: "Izoh (ixtiyoriy): Alipay, WeChat, karta...",
       submitBuy: "Yuan sotib olish", submitSell: "Yuan sotish",
-      note: "Yakuniy kursni mutaxassis tasdiqlaydi.", loading: "Yuklanmoqda...", err: "Kursni olib bo‘lmadi",
+      note: "Ariza yuborilgach, bot to‘lov uchun rekvizitlarni beradi. To‘lov chekini botga yuborasiz.",
+      payoutBuy: "Yuanni qayerga olasiz? (Alipay / WeChat ID yoki telefon)",
+      payoutSell: "So‘mni qayerga olasiz? (karta raqami)", loading: "Yuklanmoqda...", err: "Kursni olib bo‘lmadi",
       sum: "so‘m",
     },
     sent: "Arizangiz qabul qilindi!", sent2: "Tez orada siz bilan bog‘lanamiz.", again: "Bosh sahifaga",
@@ -336,7 +340,9 @@ const T = {
       amount: "Сколько юаней? (¥)", totalBuy: "Вы платите", totalSell: "Вы получаете",
       text: "Комментарий (необязательно): Alipay, WeChat, карта...",
       submitBuy: "Купить юани", submitSell: "Продать юани",
-      note: "Окончательный курс подтверждает специалист.", loading: "Загрузка...", err: "Не удалось получить курс",
+      note: "После отправки заявки бот пришлёт реквизиты для оплаты. Чек отправите в бот.",
+      payoutBuy: "Куда получить юани? (Alipay / WeChat ID или телефон)",
+      payoutSell: "Куда получить сумы? (номер карты)", loading: "Загрузка...", err: "Не удалось получить курс",
       sum: "сум",
     },
     sent: "Заявка принята!", sent2: "Мы скоро свяжемся с вами.", again: "На главную",
@@ -367,7 +373,9 @@ const T = {
       amount: "多少人民币？(¥)", totalBuy: "您需支付", totalSell: "您将收到",
       text: "备注（可选）：支付宝、微信、银行卡...",
       submitBuy: "购买人民币", submitSell: "出售人民币",
-      note: "最终汇率由专员确认。", loading: "加载中...", err: "无法获取汇率",
+      note: "提交申请后，机器人会发送付款信息。请将付款凭证发送给机器人。",
+      payoutBuy: "人民币收款账户？（支付宝 / 微信号或手机号）",
+      payoutSell: "苏姆收款银行卡号？", loading: "加载中...", err: "无法获取汇率",
       sum: "苏姆",
     },
     sent: "申请已收到！", sent2: "我们会尽快与您联系。", again: "返回首页",
@@ -389,6 +397,9 @@ const T = {
 const tg = window.Telegram?.WebApp;
 const tgUser = tg?.initDataUnsafe?.user;
 if (tg) { tg.ready(); tg.expand(); }
+// Telegram ichida ochilganmi? (Pastki tugmadan ochilganda initData bo'sh bo'ladi,
+// shuning uchun platformaga qaraymiz: brauzerda u "unknown".)
+const IN_TG = !!(tg && tg.platform && tg.platform !== "unknown");
 
 const params = new URLSearchParams(location.search);
 let lang = params.get("lang") || (tgUser?.language_code || "uz").slice(0, 2);
@@ -466,7 +477,7 @@ $("form").onsubmit = (e) => {
     city: $("f-city").value.trim(),
     text: $("f-text").value.trim(),
   };
-  if (tg && tg.initData) {
+  if (IN_TG) {
     tg.sendData(JSON.stringify(data)); // botga yuboradi va oynani yopadi
   } else {
     console.log("Telegram tashqarisida — yuboriladigan ma'lumot:", data);
@@ -519,6 +530,7 @@ function renderYuan() {
   $("y-note").textContent = y.note;
   $("y-submit").textContent = yDir === "buy" ? y.submitBuy : y.submitSell;
   $("y-total-l").textContent = yDir === "buy" ? y.totalBuy : y.totalSell;
+  $("y-payout-l").textContent = yDir === "buy" ? y.payoutBuy : y.payoutSell;
   $("tab-buy").classList.toggle("on", yDir === "buy");
   $("tab-sell").classList.toggle("on", yDir === "sell");
   if (rates.state === "ok") {
@@ -620,11 +632,12 @@ $("y-form").onsubmit = (e) => {
     amount,
     rate,
     total: rate ? Math.round(amount * rate) : null,
+    payout: $("y-payout").value.trim(),
     name: $("y-name").value.trim(),
     city: $("y-city").value.trim(),
     text: $("y-text").value.trim(),
   };
-  if (tg && tg.initData) {
+  if (IN_TG) {
     tg.sendData(JSON.stringify(data));
   } else {
     console.log("Telegram tashqarisida — yuboriladigan ma'lumot:", data);
