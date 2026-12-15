@@ -201,14 +201,8 @@
       <label for="y-amount" id="y-amount-l"></label>
       <input id="y-amount" type="number" inputmode="decimal" min="1" step="any" placeholder="1000" required>
       <div class="total"><div class="lbl" id="y-total-l"></div><div class="val" id="y-total">—</div></div>
-      <label for="y-payout" id="y-payout-l"></label>
-      <input id="y-payout" required maxlength="200">
       <label for="y-name" id="y-name-l"></label>
       <input id="y-name" required>
-      <label for="y-city" id="y-city-l"></label>
-      <input id="y-city">
-      <label for="y-text" id="y-text-l"></label>
-      <textarea id="y-text" style="min-height:60px"></textarea>
       <button class="submit" type="submit" id="y-submit"></button>
       <div class="note" id="y-note"></div>
     </form>
@@ -307,7 +301,7 @@ const T = {
       amount: "Necha yuan? (¥)", totalBuy: "Siz to‘laysiz", totalSell: "Siz olasiz",
       text: "Izoh (ixtiyoriy): Alipay, WeChat, karta...",
       submitBuy: "Yuan sotib olish", submitSell: "Yuan sotish",
-      note: "Ariza yuborilgach, bot to‘lov uchun rekvizitlarni beradi. To‘lov chekini botga yuborasiz.",
+      next: "Keyingi ➡️", noteBuy: "Keyingi bosqichda bot karta raqamini beradi.", noteSell: "Keyingi bosqichda bot Alipay / WeChat QR kodini beradi.",
       payoutBuy: "Yuanni qayerga olasiz? (Alipay / WeChat ID yoki telefon)",
       payoutSell: "So‘mni qayerga olasiz? (karta raqami)", loading: "Yuklanmoqda...", err: "Kursni olib bo‘lmadi",
       sum: "so‘m",
@@ -340,7 +334,7 @@ const T = {
       amount: "Сколько юаней? (¥)", totalBuy: "Вы платите", totalSell: "Вы получаете",
       text: "Комментарий (необязательно): Alipay, WeChat, карта...",
       submitBuy: "Купить юани", submitSell: "Продать юани",
-      note: "После отправки заявки бот пришлёт реквизиты для оплаты. Чек отправите в бот.",
+      next: "Далее ➡️", noteBuy: "Далее бот пришлёт номер карты.", noteSell: "Далее бот пришлёт QR-код Alipay / WeChat.",
       payoutBuy: "Куда получить юани? (Alipay / WeChat ID или телефон)",
       payoutSell: "Куда получить сумы? (номер карты)", loading: "Загрузка...", err: "Не удалось получить курс",
       sum: "сум",
@@ -373,7 +367,7 @@ const T = {
       amount: "多少人民币？(¥)", totalBuy: "您需支付", totalSell: "您将收到",
       text: "备注（可选）：支付宝、微信、银行卡...",
       submitBuy: "购买人民币", submitSell: "出售人民币",
-      note: "提交申请后，机器人会发送付款信息。请将付款凭证发送给机器人。",
+      next: "下一步 ➡️", noteBuy: "下一步机器人会发送银行卡号。", noteSell: "下一步机器人会发送支付宝 / 微信二维码。",
       payoutBuy: "人民币收款账户？（支付宝 / 微信号或手机号）",
       payoutSell: "苏姆收款银行卡号？", loading: "加载中...", err: "无法获取汇率",
       sum: "苏姆",
@@ -525,12 +519,9 @@ function renderYuan() {
   $("tab-sell").textContent = y.tabSell;
   $("y-amount-l").textContent = y.amount;
   $("y-name-l").textContent = T[lang].name;
-  $("y-city-l").textContent = T[lang].city;
-  $("y-text-l").textContent = y.text;
-  $("y-note").textContent = y.note;
-  $("y-submit").textContent = yDir === "buy" ? y.submitBuy : y.submitSell;
+  $("y-submit").textContent = y.next;
+  $("y-note").textContent = yDir === "buy" ? y.noteBuy : y.noteSell;
   $("y-total-l").textContent = yDir === "buy" ? y.totalBuy : y.totalSell;
-  $("y-payout-l").textContent = yDir === "buy" ? y.payoutBuy : y.payoutSell;
   $("tab-buy").classList.toggle("on", yDir === "buy");
   $("tab-sell").classList.toggle("on", yDir === "sell");
   if (rates.state === "ok") {
@@ -632,10 +623,7 @@ $("y-form").onsubmit = (e) => {
     amount,
     rate,
     total: rate ? Math.round(amount * rate) : null,
-    payout: $("y-payout").value.trim(),
     name: $("y-name").value.trim(),
-    city: $("y-city").value.trim(),
-    text: $("y-text").value.trim(),
   };
   if (IN_TG) {
     tg.sendData(JSON.stringify(data));
