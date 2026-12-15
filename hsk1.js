@@ -1,4 +1,4 @@
-// HSK 1 so'z ro'yxati (HSK 2.0, 150 so'z): [ieroglif, pinyin, o'zbekcha, ruscha]
+// HSK 1 so'z ro'yxati (HSK 2.0, ~150 so‘z): [ieroglif, pinyin, o'zbekcha, ruscha]
 const HSK1 = [
   ["爱", "ài", "sevmoq", "любить"],
   ["八", "bā", "sakkiz", "восемь"],
@@ -57,7 +57,6 @@ const HSK1 = [
   ["了", "le", "tugallanganlik yuklamasi", "частица завершённости"],
   ["冷", "lěng", "sovuq", "холодный"],
   ["里", "lǐ", "ichida", "внутри"],
-  ["零", "líng", "nol", "ноль"],
   ["六", "liù", "olti", "шесть"],
   ["妈妈", "māma", "ona, oyi", "мама"],
   ["吗", "ma", "-mi? (so‘roq yuklamasi)", "вопросительная частица"],
