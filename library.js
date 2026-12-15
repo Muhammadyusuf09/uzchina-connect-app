@@ -93,5 +93,5 @@ function renderLibrary() {
 
 function getBook(id) {
   if (IN_TG) tg.sendData(JSON.stringify({ type: "book", id, lang }));
-  else alert(libT().outside);
+  else if (confirm(libT().outside + "\n\n" + webT().openBot + "?")) window.open(BOT_LINK, "_blank");
 }

@@ -139,6 +139,12 @@
   .fc-shuffle { width: 100%; margin-top: 10px; font-size: 15px; }
   .book-title { font-size: 16px; font-weight: 600; margin: 2px 0; }
   .book-get { border: 0; background: var(--accent); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 14px; cursor: pointer; flex: 0 0 auto; }
+  #webdlg { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); align-items: flex-end; justify-content: center; }
+  .wbox { background: var(--card); width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 20px 16px 24px; }
+  .wbox h3 { margin: 0 0 6px; }
+  #w-err { color: #d33; font-size: 14px; margin-top: 8px; min-height: 18px; }
+  .w-cancel { width: 100%; border: 0; background: none; color: var(--hint); padding: 12px; font-size: 15px; cursor: pointer; }
+  @media (min-width: 560px) { #webdlg { align-items: center; } .wbox { border-radius: 18px; } }
   .photo-hint { margin-top: 14px; padding: 12px; border-radius: 10px; background: var(--bg2); font-size: 14px; }
   .opt { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 8px; cursor: pointer; }
   .opt:active { transform: scale(.98); }
@@ -459,6 +465,23 @@
   </section>
 
   <!-- Yuborildi -->
+  <!-- Sayt rejimi: telefon so'rash oynasi -->
+  <div id="webdlg">
+    <form class="wbox" id="w-form">
+      <h3 id="w-title"></h3>
+      <label for="w-phone" id="w-phone-l"></label>
+      <input id="w-phone" type="tel" required maxlength="20" autocomplete="tel">
+      <label for="w-tg" id="w-tg-l"></label>
+      <input id="w-tg" maxlength="41" autocomplete="off">
+      <input id="w-site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="note" id="w-privacy" style="text-align:left"></div>
+      <div id="w-err"></div>
+      <a id="w-bot" class="submit" href="https://t.me/uzchina_connect_uz_bot" target="_blank" rel="noopener" style="display:none;text-align:center;text-decoration:none"></a>
+      <button class="submit" type="submit" id="w-send"></button>
+      <button type="button" class="w-cancel" id="w-cancel"></button>
+    </form>
+  </div>
+
   <section class="page" id="sent">
     <div class="done">
       <div class="big">✅</div>
@@ -479,6 +502,7 @@
 <script src="hsk4.js"></script>
 <script src="dict.js"></script>
 <script src="partner.js"></script>
+<script src="web.js"></script>
 <script>
 const SERVICES = [
   { key: "apps",       ico: "📲", wide: true },
@@ -702,12 +726,7 @@ $("form").onsubmit = (e) => {
     text: $("f-text").value.trim(),
   };
   if (current.key === "partner") Object.assign(data, partnerData());
-  if (IN_TG) {
-    tg.sendData(JSON.stringify(data)); // botga yuboradi va oynani yopadi
-  } else {
-    console.log("Telegram tashqarisida — yuboriladigan ma'lumot:", data);
-    show("sent");
-  }
+  submitData(data, () => $("form").reset());
 };
 
 // ------------------------------------------------------------ Yuan ---
@@ -840,6 +859,8 @@ $("g-back").onclick = () => show("home");
 $("go-back").onclick = () => show("home");
 ["le-back", "bu-back", "ca-back"].forEach((id) => ($(id).onclick = () => show("goods")));
 $("bu-form").onsubmit = submitBuyer;
+$("w-form").onsubmit = webSend;
+$("w-cancel").onclick = () => ($("webdlg").style.display = "none");
 $("tr-back").onclick = () => show("home");
 ["to-back", "ph-back", "lib-back", "di-back"].forEach((id) => ($(id).onclick = () => show("tr")));
 $("to-type").onchange = trTypeChanged;
@@ -864,13 +885,7 @@ $("y-form").onsubmit = (e) => {
     total: rate ? Math.round(amount * rate) : null,
     name: $("y-name").value.trim(),
   };
-  if (IN_TG) {
-    tg.sendData(JSON.stringify(data));
-  } else {
-    console.log("Telegram tashqarisida — yuboriladigan ma'lumot:", data);
-    $("y-form").reset();
-    show("sent");
-  }
+  submitData(data, () => $("y-form").reset());
 };
 
 render();

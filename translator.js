@@ -296,10 +296,5 @@ function submitTrOrder(e) {
   };
   if (type !== "doc" && (!data.city || !data.date)) return alert(`${t.city}, ${t.date}?`);
   if (new TextEncoder().encode(JSON.stringify(data)).length > 4000) return alert("Matn juda uzun.");
-  if (IN_TG) {
-    tg.sendData(JSON.stringify(data));
-  } else {
-    console.log("Telegram tashqarisida — tarjimon arizasi:", data);
-    alert("OK");
-  }
+  submitData(data, () => $("to-form").reset());
 }

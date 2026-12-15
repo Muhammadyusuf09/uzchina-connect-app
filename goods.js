@@ -271,10 +271,5 @@ function submitBuyer(e) {
   ["item", "desc", "qty", "price", "budget", "deadline", "city", "link"].forEach((k) => (data[k] = $("bu-" + k).value.trim()));
   // Telegram sendData chegarasi 4096 bayt
   if (new TextEncoder().encode(JSON.stringify(data)).length > 4000) return alert("Matn juda uzun — tavsifni qisqartiring.");
-  if (IN_TG) {
-    tg.sendData(JSON.stringify(data));
-  } else {
-    console.log("Telegram tashqarisida — buyer arizasi:", data);
-    alert(gT().sent);
-  }
+  submitData(data, () => $("bu-form").reset());
 }
