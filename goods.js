@@ -25,10 +25,15 @@ const GOODS_T = {
     courseSoon: "Tez orada ochiladi",
     buyerTitle: "🛒 Buyer orqali buyurtma",
     buyerSub: "Nima kerakligini yozing — narxni hisoblab, botga yuboramiz. To‘lov narxga rozi bo‘lganingizdan keyin.",
-    item: "Qanday tovar kerak?", itemPh: "Masalan: ayollar sumkasi, charm, 3 xil rang",
-    link: "Havola yoki namuna (ixtiyoriy)", linkPh: "1688 / Taobao havolasi",
+    item: "Mahsulot nomi", itemPh: "Masalan: ayollar sumkasi",
+    desc: "To‘liq ma’lumot", descPh: "O‘lcham, rang, material, sifat, qadoq, brend/logo kerakmi...",
     qty: "Miqdori", qtyPh: "Masalan: 200 dona",
-    budget: "Byudjet (ixtiyoriy)", budgetPh: "Masalan: 2000 $",
+    price: "1 donasini necha puldan olardingiz?", pricePh: "Masalan: 5 $ yoki 60 000 so‘m",
+    budget: "Umumiy byudjet (ixtiyoriy)", budgetPh: "Masalan: 1000 $",
+    deadline: "Qachongacha kerak? (ixtiyoriy)", deadlinePh: "Masalan: 20-yanvargacha",
+    city: "Qaysi shaharga yetkazish? (ixtiyoriy)", cityPh: "Masalan: Toshkent",
+    link: "Havola (ixtiyoriy)", linkPh: "1688 / Taobao havolasi",
+    photoHint: "📸 Ariza yuborilgach, bot chatda <b>mahsulot rasmlarini</b> so‘raydi — rasm bo‘lsa, narxni aniqroq aytamiz.",
     name: "Ismingiz", send: "Ariza yuborish",
     buyerNote: "Narx = tovar narxi + xizmat haqi + kargo. Hammasi oldindan aytiladi.",
     cargoTitle: "🚚 Kargo narxlari",
@@ -57,10 +62,15 @@ const GOODS_T = {
     courseSoon: "Скоро откроется",
     buyerTitle: "🛒 Заказ через байера",
     buyerSub: "Опишите, что нужно — рассчитаем цену и пришлём в бот. Оплата после согласия с ценой.",
-    item: "Какой товар нужен?", itemPh: "Например: женские сумки, кожа, 3 цвета",
-    link: "Ссылка или пример (необязательно)", linkPh: "Ссылка 1688 / Taobao",
+    item: "Название товара", itemPh: "Например: женская сумка",
+    desc: "Полное описание", descPh: "Размер, цвет, материал, качество, упаковка, нужен ли бренд/логотип...",
     qty: "Количество", qtyPh: "Например: 200 шт",
-    budget: "Бюджет (необязательно)", budgetPh: "Например: 2000 $",
+    price: "По какой цене готовы брать 1 шт?", pricePh: "Например: 5 $ или 60 000 сум",
+    budget: "Общий бюджет (необязательно)", budgetPh: "Например: 1000 $",
+    deadline: "К какому сроку нужно? (необязательно)", deadlinePh: "Например: до 20 января",
+    city: "В какой город доставить? (необязательно)", cityPh: "Например: Ташкент",
+    link: "Ссылка (необязательно)", linkPh: "Ссылка 1688 / Taobao",
+    photoHint: "📸 После отправки бот попросит <b>фото товара</b> в чате — с фото цену назовём точнее.",
     name: "Ваше имя", send: "Отправить заявку",
     buyerNote: "Цена = товар + услуга + карго. Всё сообщаем заранее.",
     cargoTitle: "🚚 Цены на карго",
@@ -89,10 +99,15 @@ const GOODS_T = {
     courseSoon: "即将开放",
     buyerTitle: "🛒 采购代理下单",
     buyerSub: "请描述您的需求，我们计算价格后发到机器人。同意价格后再付款。",
-    item: "需要什么商品？", itemPh: "例如：女士皮包，3 种颜色",
-    link: "链接或样品（可选）", linkPh: "1688 / 淘宝链接",
+    item: "商品名称", itemPh: "例如：女士包",
+    desc: "详细信息", descPh: "尺寸、颜色、材质、质量、包装、是否需要品牌/标志...",
     qty: "数量", qtyPh: "例如：200 件",
-    budget: "预算（可选）", budgetPh: "例如：2000 $",
+    price: "期望单价是多少？", pricePh: "例如：5 $",
+    budget: "总预算（可选）", budgetPh: "例如：1000 $",
+    deadline: "需要的时间（可选）", deadlinePh: "例如：1 月 20 日前",
+    city: "送货城市（可选）", cityPh: "例如：塔什干",
+    link: "链接（可选）", linkPh: "1688 / 淘宝链接",
+    photoHint: "📸 提交后，机器人会在聊天中请您发送<b>商品图片</b>，以便更准确报价。",
     name: "您的姓名", send: "提交申请",
     buyerNote: "价格 = 商品 + 服务费 + 物流，全部提前告知。",
     cargoTitle: "🚚 物流价格",
@@ -184,11 +199,13 @@ function renderGoods() {
   $("bu-back").textContent = T[lang].back;
   $("bu-title").textContent = g.buyerTitle;
   $("bu-sub").textContent = g.buyerSub;
-  [["item", "itemPh"], ["link", "linkPh"], ["qty", "qtyPh"], ["budget", "budgetPh"]].forEach(([k, ph]) => {
+  ["item", "desc", "qty", "price", "budget", "deadline", "city", "link"].forEach((k) => {
+    const ph = k + "Ph";
     $("bu-" + k + "-l").textContent = g[k];
     $("bu-" + k).placeholder = g[ph];
   });
   $("bu-name-l").textContent = g.name;
+  $("bu-photo-hint").innerHTML = g.photoHint; // matn bizniki
   $("bu-send").textContent = g.send;
   $("bu-note").textContent = g.buyerNote;
 
@@ -249,13 +266,11 @@ function submitBuyer(e) {
     type: "buyer",
     service: "goods",
     lang,
-    item: $("bu-item").value.trim(),
-    link: $("bu-link").value.trim(),
-    qty: $("bu-qty").value.trim(),
-    budget: $("bu-budget").value.trim(),
     name: $("bu-name").value.trim(),
   };
-  if (JSON.stringify(data).length > 3500) return alert("Matn juda uzun.");
+  ["item", "desc", "qty", "price", "budget", "deadline", "city", "link"].forEach((k) => (data[k] = $("bu-" + k).value.trim()));
+  // Telegram sendData chegarasi 4096 bayt
+  if (new TextEncoder().encode(JSON.stringify(data)).length > 4000) return alert("Matn juda uzun — tavsifni qisqartiring.");
   if (IN_TG) {
     tg.sendData(JSON.stringify(data));
   } else {
