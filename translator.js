@@ -152,13 +152,13 @@ function renderTranslator() {
   $("tr-sub").textContent = t.sub;
   const opts = $("tr-opts");
   opts.innerHTML = "";
-  [["order", t.optOrder], ["phrases", t.optPhrases]].forEach(([key, [name, desc]]) => {
+  [["order", t.optOrder], ["phrases", t.optPhrases], ["library", libT().opt]].forEach(([key, [name, desc]]) => {
     const el = document.createElement("div");
     el.className = "opt";
     el.innerHTML = `<div class="opt-body"><div class="name"></div><div class="desc"></div></div><div class="opt-arrow">›</div>`;
     el.querySelector(".name").textContent = name;
     el.querySelector(".desc").textContent = desc;
-    el.onclick = () => (key === "order" ? openTrOrder() : show("phrases"));
+    el.onclick = () => (key === "order" ? openTrOrder() : show(key));
     opts.appendChild(el);
   });
 
@@ -180,6 +180,7 @@ function renderTranslator() {
   $("ph-title").textContent = t.phrasesTitle;
   $("ph-sub").textContent = t.phrasesSub;
   renderPhrases();
+  renderLibrary();
 }
 
 function trTypeChanged() {

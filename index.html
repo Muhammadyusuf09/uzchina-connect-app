@@ -126,6 +126,8 @@
   #big-mine { font-size: 5vw; color: #666; margin-top: 12px; }
   #big-close { position: absolute; bottom: 24px; font-size: 13px; color: #999; }
   @media (min-width: 560px) { #big-zh { font-size: 72px; } #big-py { font-size: 28px; } #big-mine { font-size: 22px; } }
+  .book-title { font-size: 16px; font-weight: 600; margin: 2px 0; }
+  .book-get { border: 0; background: var(--accent); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 14px; cursor: pointer; flex: 0 0 auto; }
   .photo-hint { margin-top: 14px; padding: 12px; border-radius: 10px; background: var(--bg2); font-size: 14px; }
   .opt { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 8px; cursor: pointer; }
   .opt:active { transform: scale(.98); }
@@ -275,6 +277,14 @@
     </form>
   </section>
 
+  <section class="page" id="library">
+    <button class="back" id="lib-back"></button>
+    <div class="detail-head"><h2 id="lib-title" style="margin-top:0"></h2><p id="lib-sub"></p></div>
+    <div class="chips" id="lib-chips"></div>
+    <div class="photo-hint" id="lib-info" style="margin:0 0 10px"></div>
+    <div id="lib-list"></div>
+  </section>
+
   <section class="page" id="phrases">
     <button class="back" id="ph-back"></button>
     <div class="detail-head"><h2 id="ph-title" style="margin-top:0"></h2><p id="ph-sub"></p></div>
@@ -414,6 +424,7 @@
 <script src="apps.js"></script>
 <script src="goods.js"></script>
 <script src="translator.js"></script>
+<script src="library.js"></script>
 <script>
 const SERVICES = [
   { key: "apps",       ico: "📲", wide: true },
@@ -757,7 +768,7 @@ $("go-back").onclick = () => show("home");
 ["le-back", "bu-back", "ca-back"].forEach((id) => ($(id).onclick = () => show("goods")));
 $("bu-form").onsubmit = submitBuyer;
 $("tr-back").onclick = () => show("home");
-["to-back", "ph-back"].forEach((id) => ($(id).onclick = () => show("tr")));
+["to-back", "ph-back", "lib-back"].forEach((id) => ($(id).onclick = () => show("tr")));
 $("to-type").onchange = trTypeChanged;
 $("to-form").onsubmit = submitTrOrder;
 $("ca-weight").oninput = renderCargo;
@@ -793,6 +804,7 @@ render();
 loadRates();
 loadApps();
 loadCargo();
+loadBooks();
 </script>
 </body>
 </html>
