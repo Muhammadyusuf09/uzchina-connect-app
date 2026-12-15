@@ -20,6 +20,14 @@ const GUIDE_T = {
     tipsTitle: "💡 Полезная информация",
     must: "Самое нужное",
   },
+  en: {
+    card: ["Useful apps", "VPN, translator, payments, taxi..."],
+    title: "📲 Must-have apps in China",
+    sub: "Install before your trip: some apps cannot be downloaded from app stores in China.",
+    all: "All",
+    tipsTitle: "💡 Useful tips",
+    must: "Essential",
+  },
   zh: {
     card: ["必备应用", "VPN、翻译、支付、打车..."],
     title: "📲 在中国必备的应用",
@@ -31,15 +39,15 @@ const GUIDE_T = {
 };
 
 const GUIDE_CATS = {
-  vpn:       { ico: "🔐", uz: "VPN",          ru: "VPN",          zh: "VPN" },
-  translate: { ico: "🗣", uz: "Tarjimon",     ru: "Переводчик",   zh: "翻译" },
-  pay:       { ico: "💳", uz: "To‘lov",       ru: "Оплата",       zh: "支付" },
-  chat:      { ico: "💬", uz: "Aloqa",        ru: "Связь",        zh: "通讯" },
-  taxi:      { ico: "🚕", uz: "Taksi",        ru: "Такси",        zh: "打车" },
-  map:       { ico: "🗺", uz: "Xarita",       ru: "Карты",        zh: "地图" },
-  shop:      { ico: "🛒", uz: "Xarid",        ru: "Покупки",      zh: "购物" },
-  food:      { ico: "🍜", uz: "Ovqat",        ru: "Еда",          zh: "外卖" },
-  travel:    { ico: "🚄", uz: "Poyezd, mehmonxona", ru: "Поезда, отели", zh: "火车、酒店" },
+  vpn:       { ico: "🔐", uz: "VPN",          ru: "VPN", en: "VPN",          zh: "VPN" },
+  translate: { ico: "🗣", uz: "Tarjimon",     ru: "Переводчик", en: "Translator",   zh: "翻译" },
+  pay:       { ico: "💳", uz: "To‘lov",       ru: "Оплата", en: "Payments",       zh: "支付" },
+  chat:      { ico: "💬", uz: "Aloqa",        ru: "Связь", en: "Messaging",        zh: "通讯" },
+  taxi:      { ico: "🚕", uz: "Taksi",        ru: "Такси", en: "Taxi",        zh: "打车" },
+  map:       { ico: "🗺", uz: "Xarita",       ru: "Карты", en: "Maps",        zh: "地图" },
+  shop:      { ico: "🛒", uz: "Xarid",        ru: "Покупки", en: "Shopping",      zh: "购物" },
+  food:      { ico: "🍜", uz: "Ovqat",        ru: "Еда", en: "Food",          zh: "外卖" },
+  travel:    { ico: "🚄", uz: "Poyezd, mehmonxona", ru: "Поезда, отели", en: "Trains, hotels", zh: "火车、酒店" },
 };
 
 // Ilovalar ro'yxati apps.json faylidan yuklanadi (Admin sahifasidan tahrirlanadi).
@@ -82,6 +90,15 @@ const TIPS = {
     "🛂 Храните копию паспорта и визы в телефоне.",
     "⚠️ Правила по VPN меняются — соблюдайте законы Китая.",
   ],
+  en: [
+    "🔐 Install a VPN and apps <b>before arriving</b> in China.",
+    "💳 Cash is rarely used — set up Alipay or WeChat Pay in advance.",
+    "📶 Use roaming or an eSIM: with a foreign SIM, Telegram and Google may work without a VPN.",
+    "🆘 Emergency numbers: police <b>110</b>, ambulance <b>120</b>, fire <b>119</b>.",
+    "🔌 Power: 220V. Sockets are type A and I — bring an adapter.",
+    "🛂 Keep copies of your passport and visa on your phone.",
+    "⚠️ VPN rules change — follow Chinese law.",
+  ],
   zh: [
     "🔐 请在<b>来华之前</b>安装 VPN 和应用。",
     "💳 现金使用较少，请提前设置支付宝或微信支付。",
@@ -96,7 +113,7 @@ const TIPS = {
 let guideCat = "all";
 
 function renderGuide() {
-  const g = GUIDE_T[lang];
+  const g = GUIDE_T[lang] || GUIDE_T.uz;
   $("g-back").textContent = T[lang].back;
   $("g-title").textContent = g.title;
   $("g-sub").textContent = g.sub;
@@ -115,7 +132,7 @@ function renderGuide() {
     chips.appendChild(b);
   };
   mk("all", g.all);
-  Object.entries(GUIDE_CATS).forEach(([k, c]) => mk(k, `${c.ico} ${c[lang]}`));
+  Object.entries(GUIDE_CATS).forEach(([k, c]) => mk(k, `${c.ico} ${c[lang] || c.uz}`));
 
   // ilovalar ro'yxati
   const list = $("g-list");
@@ -131,7 +148,7 @@ function renderGuide() {
     el.querySelector(".z").textContent = a.zh_name ? ` ${a.zh_name}` : "";
     el.querySelector(".must").textContent = a.must ? g.must : "";
     if (!a.must) el.querySelector(".must").remove();
-    el.querySelector(".app-desc").textContent = a[lang] || a.uz;
+    el.querySelector(".app-desc").textContent = a[lang] || (lang === "en" ? a.ru : "") || a.uz;
     if (a.ios || a.android) {
       const dl = document.createElement("div");
       dl.className = "dl";
@@ -150,7 +167,7 @@ function renderGuide() {
   });
 
   // foydali ma'lumotlar (matn bizniki, shuning uchun <b> ishlatsa bo'ladi)
-  $("g-tips").innerHTML = TIPS[lang].map((t) => `<li>${t}</li>`).join("");
+  $("g-tips").innerHTML = (TIPS[lang] || TIPS.uz).map((t) => `<li>${t}</li>`).join("");
 }
 
 function openGuide() {

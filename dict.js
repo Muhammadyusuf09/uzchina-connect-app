@@ -12,6 +12,10 @@ const DICT_T = {
         sub: "Нажмите на слово — покажем крупно. 🔊 — произношение.", list: "📋 Список", cards: "🃏 Карточки",
         search: "🔍 Поиск: иероглиф, пиньинь или перевод", soon: "скоро", none: "Ничего не найдено",
         reveal: "👆 Нажмите, чтобы увидеть перевод", shuffle: "🔀 Перемешать", words: "слов" },
+  en: { opt: ["🈶 HSK words", "HSK 1–4 words: pinyin, translation, pronunciation, flashcards"], title: "🈶 HSK words",
+        sub: "Tap a word to show it large, 🔊 to hear it.", list: "📋 List", cards: "🃏 Flashcards",
+        search: "🔍 Search: character, pinyin or translation", soon: "Coming soon", none: "Nothing found", reveal: "👆 Tap to see the meaning",
+        shuffle: "🔀 Shuffle", words: "words" },
   zh: { opt: ["🈶 HSK 词汇", "HSK 1–4 词汇：拼音、翻译、发音、记忆卡"], title: "🈶 HSK 词汇",
         sub: "点击词语放大显示，🔊 发音。", list: "📋 列表", cards: "🃏 记忆卡",
         search: "🔍 搜索：汉字、拼音或翻译", soon: "即将推出", none: "未找到", reveal: "👆 点击查看释义",
@@ -32,7 +36,7 @@ let deckPos = 0;
 let deckShown = false;
 
 function dictT() { return DICT_T[lang] || DICT_T.uz; }
-function meaning(w) { return lang === "ru" ? w[3] : lang === "zh" ? `${w[2]} · ${w[3]}` : w[2]; }
+function meaning(w) { return lang === "ru" ? w[3] : lang === "uz" ? w[2] : `${w[2]} · ${w[3]}`; }
 // tonsiz pinyin: "nǐ hǎo" -> "ni hao"
 function plain(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
 

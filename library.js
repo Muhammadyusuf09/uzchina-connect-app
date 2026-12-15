@@ -21,6 +21,14 @@ const LIB_T = {
     levels: { hsk1: "~150 слов · начальный", hsk2: "~300 слов", hsk3: "~600 слов · бытовое общение",
               hsk4: "~1200 слов · свободная беседа", hsk5: "~2500 слов · газеты, фильмы", hsk6: "~5000 слов · высокий уровень" },
   },
+  en: {
+    opt: ["📚 Library", "HSK books — the file is sent to the bot"],
+    title: "📚 Library", sub: "Choose a book — the file will be sent to your bot chat.",
+    all: "All", other: "Other", get: "📥 Get", empty: "No books in this section yet — coming soon!",
+    outside: "Books can only be sent inside Telegram.",
+    levels: { hsk1: "~150 words · beginner", hsk2: "~300 words", hsk3: "~600 words · everyday communication",
+              hsk4: "~1200 words · free conversation", hsk5: "~2500 words · newspapers, films", hsk6: "~5000 words · advanced" },
+  },
   zh: {
     opt: ["📚 图书馆", "HSK 教材 — 文件发送到机器人"],
     title: "📚 图书馆", sub: "选择书籍，文件将发送到机器人聊天。",

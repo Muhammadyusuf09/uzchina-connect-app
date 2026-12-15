@@ -22,6 +22,13 @@ const PARTNER_T = {
                 dealer: "Стать дилером / дистрибьютором", invest: "Инвестиции / совместное предприятие", other: "Другое" },
     note: "После отправки менеджер напишет вам в этом боте.",
   },
+  en: {
+    who: "Who are you?", what: "What kind of partnership?", field: "Industry / product", fieldPh: "e.g. clothing, building materials",
+    text: "Details", textPh: "What you offer and what you need: volume, city, timing…",
+    whoList: { maker: "🏭 Manufacturer / factory", trader: "📦 Wholesaler", shop: "🏪 Shop / business owner", investor: "💼 Investor", other: "👤 Other" },
+    whatList: { supplier: "Find a supplier in China", export: "Sell my product to China", dealer: "Become a dealer / distributor", invest: "Investment / joint venture", other: "Other" },
+    note: "After sending, a manager will contact you through this bot.",
+  },
   zh: {
     who: "您是？", what: "需要什么合作？", field: "行业 / 产品", fieldPh: "例如：服装、建材",
     text: "详细说明", textPh: "您能提供什么、需要什么：数量、城市、时间……",
