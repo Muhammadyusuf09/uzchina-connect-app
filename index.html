@@ -113,6 +113,21 @@
   .a-row button { border: 0; background: var(--bg2); border-radius: 8px; width: 38px; height: 38px; font-size: 16px; cursor: pointer; }
   .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--text); }
   .check input { width: auto; }
+  .opt { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 8px; cursor: pointer; }
+  .opt:active { transform: scale(.98); }
+  .opt.disabled { opacity: .6; cursor: default; }
+  .opt-body { flex: 1; }
+  .opt .name { font-weight: 600; font-size: 16px; }
+  .opt .desc { color: var(--hint); font-size: 13px; margin-top: 2px; }
+  .opt-arrow { color: var(--hint); font-size: 24px; }
+  .soon { margin-left: 8px; font-size: 11px; font-weight: 600; background: var(--bg2); color: var(--hint); border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }
+  .step { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+  .step summary { font-weight: 600; cursor: pointer; }
+  .step-body { color: var(--text); font-size: 14px; margin-top: 8px; line-height: 1.5; }
+  .course { background: linear-gradient(135deg, #fff4e5, #ffe3e0); color: #111418; border-radius: var(--radius); padding: 18px; margin-top: 12px; }
+  .course h3 { margin: 0 0 6px; }
+  .course p { margin: 0; color: #6b5d55; font-size: 14px; }
+  .course .submit:disabled { opacity: .7; }
   .tips { background: var(--card); border-radius: var(--radius); padding: 16px 18px; margin-top: 16px; }
   .tips h3 { margin: 0 0 8px; font-size: 17px; }
   .tips ul { margin: 0; padding-left: 0; list-style: none; }
@@ -208,6 +223,56 @@
     </form>
   </section>
 
+  <!-- Xitoydan tovar: logistika + savdo -->
+  <section class="page" id="goods">
+    <button class="back" id="go-back"></button>
+    <div class="detail-head"><h2 id="go-title" style="margin-top:0"></h2><p id="go-sub"></p></div>
+    <div id="go-opts"></div>
+  </section>
+
+  <section class="page" id="learn">
+    <button class="back" id="le-back"></button>
+    <div class="detail-head"><h2 id="le-title" style="margin-top:0"></h2><p id="le-sub"></p></div>
+    <div id="le-steps"></div>
+    <div class="course">
+      <h3 id="le-course-title"></h3>
+      <p id="le-course-text"></p>
+      <button class="submit" id="le-course-btn" type="button" disabled></button>
+    </div>
+  </section>
+
+  <section class="page" id="buyer">
+    <button class="back" id="bu-back"></button>
+    <div class="detail-head"><h2 id="bu-title" style="margin-top:0"></h2><p id="bu-sub"></p></div>
+    <form id="bu-form">
+      <label for="bu-item" id="bu-item-l"></label>
+      <textarea id="bu-item" required maxlength="800" style="min-height:70px"></textarea>
+      <label for="bu-link" id="bu-link-l"></label>
+      <input id="bu-link" maxlength="500">
+      <label for="bu-qty" id="bu-qty-l"></label>
+      <input id="bu-qty" required maxlength="100">
+      <label for="bu-budget" id="bu-budget-l"></label>
+      <input id="bu-budget" maxlength="100">
+      <label for="bu-name" id="bu-name-l"></label>
+      <input id="bu-name" required maxlength="100">
+      <button class="submit" type="submit" id="bu-send"></button>
+      <div class="note" id="bu-note"></div>
+    </form>
+  </section>
+
+  <section class="page" id="cargo">
+    <button class="back" id="ca-back"></button>
+    <div class="detail-head"><h2 id="ca-title" style="margin-top:0"></h2><p id="ca-sub"></p></div>
+    <div class="rate-card">
+      <div id="ca-empty" class="note" style="text-align:left;margin:0"></div>
+      <div id="ca-calc">
+        <label for="ca-weight" id="ca-weight-l" style="margin-top:0"></label>
+        <input id="ca-weight" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
+        <div id="ca-list" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Kerakli ilovalar va foydali ma'lumotlar -->
   <section class="page" id="guide">
     <button class="back" id="g-back"></button>
@@ -271,16 +336,16 @@
 
 </div>
 <script src="apps.js"></script>
+<script src="goods.js"></script>
 <script>
 const SERVICES = [
   { key: "apps",       ico: "📲", wide: true },
-  { key: "partner",    ico: "🤝" },
-  { key: "logistics",  ico: "📦" },
-  { key: "translator", ico: "🗣" },
+  { key: "goods",      ico: "📦", wide: true },
   { key: "yuan",       ico: "💴" },
+  { key: "partner",    ico: "🤝" },
+  { key: "translator", ico: "🗣" },
   { key: "education",  ico: "🎓" },
   { key: "travel",     ico: "✈️" },
-  { key: "trade",      ico: "🛒" },
   { key: "housing",    ico: "🏠" },
   { key: "documents",  ico: "📄" },
   { key: "trust",      ico: "🛡" },
@@ -412,7 +477,8 @@ function renderGrid() {
   const q = $("search").value.trim().toLowerCase();
   $("grid").innerHTML = "";
   SERVICES.forEach((s) => {
-    const [name, desc] = s.key === "apps" ? GUIDE_T[lang].card : T[lang].s[s.key];
+    const [name, desc] = s.key === "apps" ? GUIDE_T[lang].card
+      : s.key === "goods" ? GOODS_T[lang].card : T[lang].s[s.key];
     if (q && !(name + " " + desc).toLowerCase().includes(q)) return;
     const el = document.createElement("div");
     el.className = s.wide ? "card wide" : "card";
@@ -434,9 +500,10 @@ function render() {
   $("again").textContent = t.again;
   document.querySelectorAll(".langs button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   renderGrid();
-  if (current && current.key !== "apps") fillDetail();
+  if (current && !["apps", "goods"].includes(current.key)) fillDetail();
   renderYuan();
   renderGuide();
+  renderGoods();
 }
 
 function fillDetail() {
@@ -450,6 +517,7 @@ function openService(s) {
   current = s;
   if (s.key === "yuan") return openYuan();
   if (s.key === "apps") return openGuide();
+  if (s.key === "goods") return openGoods();
   fillDetail();
   if (tgUser && !$("f-name").value) $("f-name").value = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
   show("detail");
@@ -606,6 +674,10 @@ $("tab-sell").onclick = () => { yDir = "sell"; renderYuan(); };
 $("y-amount").oninput = updateTotal;
 $("y-back").onclick = () => show("home");
 $("g-back").onclick = () => show("home");
+$("go-back").onclick = () => show("home");
+["le-back", "bu-back", "ca-back"].forEach((id) => ($(id).onclick = () => show("goods")));
+$("bu-form").onsubmit = submitBuyer;
+$("ca-weight").oninput = renderCargo;
 $("g-admin").onclick = openAdmin;
 $("a-back").onclick = () => show("guide");
 $("a-new").onclick = () => openAdminForm(null);
@@ -637,6 +709,7 @@ $("y-form").onsubmit = (e) => {
 render();
 loadRates();
 loadApps();
+loadCargo();
 </script>
 </body>
 </html>

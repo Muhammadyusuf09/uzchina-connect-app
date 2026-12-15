@@ -1,0 +1,7 @@
+{
+  "_izoh": "Kargo narxlari. usd_per_kg ga 1 kg narxini (dollarda), days ga muddatni yozing. null bo'lsa, narx ko'rsatilmaydi.",
+  "types": {
+    "avia": { "usd_per_kg": null, "days": "" },
+    "auto": { "usd_per_kg": null, "days": "" }
+  }
+}
