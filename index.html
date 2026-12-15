@@ -147,6 +147,8 @@
   .opt .name { font-weight: 600; font-size: 16px; }
   .opt .desc { color: var(--hint); font-size: 13px; margin-top: 2px; }
   .opt-arrow { color: var(--hint); font-size: 24px; }
+  .card-soon { opacity: .6; }
+  .card-soon .soon { display: block; width: fit-content; margin: 4px 0 2px; }
   .soon { margin-left: 8px; font-size: 11px; font-weight: 600; background: var(--bg2); color: var(--hint); border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }
   .step { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
   .step summary { font-weight: 600; cursor: pointer; }
@@ -604,6 +606,14 @@ function show(id) {
   if (tg?.BackButton) id === "home" ? tg.BackButton.hide() : tg.BackButton.show();
 }
 
+// Hali ishga tushmagan bo'limlar: kartada "Tez orada" belgisi
+const SOON_KEYS = ["education", "travel", "housing", "documents", "trust"];
+const SOON_T = {
+  uz: ["Tez orada", "Bu bo‘lim tez orada ishga tushadi ⏳"],
+  ru: ["Скоро", "Этот раздел скоро заработает ⏳"],
+  zh: ["即将推出", "该板块即将上线 ⏳"],
+};
+
 function renderGrid() {
   const q = $("search").value.trim().toLowerCase();
   $("grid").innerHTML = "";
@@ -612,11 +622,20 @@ function renderGrid() {
       : s.key === "goods" ? GOODS_T[lang].card : T[lang].s[s.key];
     if (q && !(name + " " + desc).toLowerCase().includes(q)) return;
     const el = document.createElement("div");
-    el.className = s.wide ? "card wide" : "card";
+    const soon = SOON_KEYS.includes(s.key);
+    el.className = (s.wide ? "card wide" : "card") + (soon ? " card-soon" : "");
     el.innerHTML = `<div class="ico">${s.ico}</div><div><div class="name"></div><div class="desc"></div></div>`;
     el.querySelector(".name").textContent = name;
     el.querySelector(".desc").textContent = desc;
-    el.onclick = () => openService(s);
+    if (soon) {
+      const b = document.createElement("span");
+      b.className = "soon";
+      b.textContent = SOON_T[lang][0];
+      el.querySelector(".name").appendChild(b);
+      el.onclick = () => (tg?.showAlert && IN_TG ? tg.showAlert(SOON_T[lang][1]) : alert(SOON_T[lang][1]));
+    } else {
+      el.onclick = () => openService(s);
+    }
     $("grid").appendChild(el);
   });
 }
