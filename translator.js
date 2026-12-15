@@ -180,6 +180,7 @@ function renderTranslator() {
   $("ph-title").textContent = t.phrasesTitle;
   $("ph-sub").textContent = t.phrasesSub;
   renderPhrases();
+  renderRateBars();
   renderLibrary();
   renderDict();
 }
@@ -229,13 +230,37 @@ function showPhrase(zh, py, mine) {
   sayChinese(zh);
 }
 
+// Ovoz tezligi: tanlov telefon xotirasida saqlanadi
+const RATES = [[0.45, "🐢"], [0.7, "🚶"], [1, "🏃"]];
+let SPEECH_RATE = parseFloat(localStorage.getItem("speechRate")) || 0.7;
+const RATE_T = { uz: ["Sekin", "O‘rta", "Normal"], ru: ["Медленно", "Средне", "Обычно"], zh: ["慢速", "中速", "正常"] };
+
+function renderRateBars() {
+  document.querySelectorAll(".rate-bar").forEach((bar) => {
+    bar.innerHTML = "";
+    RATES.forEach(([r, ico], i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = `${ico} ${(RATE_T[lang] || RATE_T.uz)[i]}`;
+      b.className = SPEECH_RATE === r ? "on" : "";
+      b.onclick = () => {
+        SPEECH_RATE = r;
+        localStorage.setItem("speechRate", r);
+        renderRateBars();
+        sayChinese("你好");
+      };
+      bar.appendChild(b);
+    });
+  });
+}
+
 function sayChinese(text) {
   try {
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "zh-CN";
-    u.rate = 0.85;
+    u.rate = SPEECH_RATE;
     speechSynthesis.speak(u);
   } catch (e) { /* ovoz bo'lmasa, jim qoladi */ }
 }

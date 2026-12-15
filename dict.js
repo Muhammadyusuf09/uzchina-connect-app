@@ -1,18 +1,18 @@
 // =====================================================================
 // "🈶 Lug'at" (Tarjimon bo'limi ichida): HSK so'zlari — ro'yxat, qidiruv,
-// ovoz va yodlash kartochkalari. HSK 1 (hsk1.js), HSK 2 (hsk2.js).
+// ovoz va yodlash kartochkalari. hsk1.js … hsk4.js.
 // =====================================================================
 
 const DICT_T = {
-  uz: { opt: ["🈶 HSK lug‘ati", "HSK 1–2 so‘zlari: pinyin, tarjima, ovoz, yodlash"], title: "🈶 HSK lug‘ati",
+  uz: { opt: ["🈶 HSK lug‘ati", "HSK 1–4 so‘zlari: pinyin, tarjima, ovoz, yodlash"], title: "🈶 HSK lug‘ati",
         sub: "So‘zni bosing — katta ko‘rsatiladi. 🔊 — talaffuz.", list: "📋 Ro‘yxat", cards: "🃏 Yodlash",
         search: "🔍 Qidirish: xitoycha, pinyin yoki tarjima", soon: "tez orada", none: "Hech narsa topilmadi",
         reveal: "👆 Ma’nosini ko‘rish uchun bosing", shuffle: "🔀 Aralashtirish", words: "so‘z" },
-  ru: { opt: ["🈶 Словарь HSK", "Слова HSK 1–2: пиньинь, перевод, озвучка, карточки"], title: "🈶 Словарь HSK",
+  ru: { opt: ["🈶 Словарь HSK", "Слова HSK 1–4: пиньинь, перевод, озвучка, карточки"], title: "🈶 Словарь HSK",
         sub: "Нажмите на слово — покажем крупно. 🔊 — произношение.", list: "📋 Список", cards: "🃏 Карточки",
         search: "🔍 Поиск: иероглиф, пиньинь или перевод", soon: "скоро", none: "Ничего не найдено",
         reveal: "👆 Нажмите, чтобы увидеть перевод", shuffle: "🔀 Перемешать", words: "слов" },
-  zh: { opt: ["🈶 HSK 词汇", "HSK 1–2 词汇：拼音、翻译、发音、记忆卡"], title: "🈶 HSK 词汇",
+  zh: { opt: ["🈶 HSK 词汇", "HSK 1–4 词汇：拼音、翻译、发音、记忆卡"], title: "🈶 HSK 词汇",
         sub: "点击词语放大显示，🔊 发音。", list: "📋 列表", cards: "🃏 记忆卡",
         search: "🔍 搜索：汉字、拼音或翻译", soon: "即将推出", none: "未找到", reveal: "👆 点击查看释义",
         shuffle: "🔀 打乱", words: "词" },
@@ -20,6 +20,8 @@ const DICT_T = {
 const DICT_LEVELS = {
   hsk1: typeof HSK1 !== "undefined" ? HSK1 : [],
   hsk2: typeof HSK2 !== "undefined" ? HSK2 : [],
+  hsk3: typeof HSK3 !== "undefined" ? HSK3 : [],
+  hsk4: typeof HSK4 !== "undefined" ? HSK4 : [],
 };
 
 let dictLevel = "hsk1";
